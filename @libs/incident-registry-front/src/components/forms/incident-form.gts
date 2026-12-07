@@ -29,16 +29,16 @@ import {
   INCIDENT_ENVIRONMENTS,
   INCIDENT_SEVERITIES,
   INCIDENT_STATUSES,
-  labelledOption,
   optionLabel,
   severityLabelKey,
   statusLabelKey,
-  type LabelledOption,
 } from '#src/utils/incident-options.ts';
 import {
   codeOf,
+  labelledOption,
   selectedOptionComponent,
-} from '#src/components/forms/incident-select-label.gts';
+  type LabelledOption,
+} from '@libs/shared-front/utils/select-option';
 import type { ZodIssue } from 'zod';
 import type FlashMessageService from 'ember-cli-flash/services/flash-messages';
 import { t, type IntlService } from 'ember-intl';

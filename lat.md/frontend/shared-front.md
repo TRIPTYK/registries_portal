@@ -95,3 +95,15 @@ Il est délibérément distinct de `requireAbilityOrRedirect`, et surtout de son
 Le serveur reste l'autorité : un domaine non monté répond 404 quoi qu'il arrive ([[backend-bootstrap#Drapeaux de fonctionnalité par domaine]]). Ce garde évite seulement qu'une URL tapée à la main affiche une page dont chaque appel échoue.
 
 Comme tout garde de route, il **retourne** la transition : sans cela Ember n'abandonne pas la transition courante et `model()` s'exécute quand même ([[permissions#Redirection bloquante dans beforeModel]]).
+
+## Plomberie power-select partagée
+
+Les selects qui persistent un code stable tout en affichant un libellé traduit partagent un même outillage sans domaine, dans `@libs/shared-front/utils/select-option`.
+
+- `LabelledOption` / `labelledOption(value, label)` : forme d'option `{value, label}` dont le `toString` est **obligatoire** — power-select rend chaque option via `String(option)` et afficherait sinon `[object Object]`.
+- `codeOf(selected: unknown)` : power-select rend la sélection tantôt comme le code stocké, tantôt comme l'objet option selon le moment du cycle ; la garde normalise les deux (et `null` → `''`).
+- `selectedOptionComponent(getOptions)` : fabrique du `@selectedItemComponent` qui résout le libellé du code stocké dans la liste d'options **courante** (thunk, pas un instantané). Un code absent de la liste retombe sur le code lui-même plutôt qu'un trigger vide.
+
+Le type de retour explicite `ComponentLike<SelectedItemSignature>` est requis, et `SelectedItemSignature` est exporté : voir [[access-record-options#Getters retournant une classe anonyme : annotation ComponentLike obligatoire]]. Seul `pnpm build` (déclarations) le vérifie, pas `lint:types`.
+
+Consommé par `access-registry-front` (`access-record-form`) et `incident-registry-front` (`incident-form`, `incident-table`). Les valeurs d'enum et leurs clés de libellé restent dans chaque lib métier : c'est du domaine, la plomberie ne l'est pas. `users-front` (`user-form`) garde encore une copie locale `idOf`/`selectedOptionComponent`.

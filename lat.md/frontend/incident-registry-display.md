@@ -8,7 +8,7 @@ Les quatre enums incident (`status`, `classification`, `environment`, `severity`
 
 Même « approche B » que `accessType` ([[access-record-options#Référentiels dynamiques vs enum statique]]) : la valeur **persistée** reste le code stable (`in_progress`, `CONFIDENTIEL`), seul l'affichage passe par `incidents.options.<enum>.<code>`. Rendus bruts, ces codes affichaient du snake_case et des mots français dans une UI anglaise. `optionLabel` retombe sur le code si la clé n'existe pas : un code historique reste lisible au lieu d'afficher un marqueur de traduction manquante.
 
-Les options de select/filtre sont construites par `labelledOption`, dont le `toString` est **obligatoire** : power-select rend chaque option via `String(option)` et afficherait sinon `[object Object]`.
+Les options de select/filtre sont construites par `labelledOption` de `shared-front`, dont le `toString` est **obligatoire** ([[shared-front#Plomberie power-select partagée]]).
 
 ## Cellules de table personnalisées
 

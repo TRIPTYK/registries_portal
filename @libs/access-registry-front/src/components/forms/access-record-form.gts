@@ -22,6 +22,12 @@ import type ImmerChangeset from 'ember-immer-changeset';
 import HandleSaveService from '@libs/shared-front/services/handle-save';
 import ArrowLeftIcon from '@libs/shared-front/assets/icons/arrow-left';
 import {
+  labelledOption,
+  selectedOptionComponent,
+  type LabelledOption,
+  type SelectedItemSignature,
+} from '@libs/shared-front/utils/select-option';
+import {
   ACCESS_TYPES,
   accessTypeLabelKey,
   type AccessType,
@@ -47,70 +53,10 @@ interface AccessRecordFormArgs {
 }
 
 // @lat: [[frontend/access-record-options#Référentiels dynamiques vs enum statique]]
-// Option shape for the referential-backed selects (legalBasis, dataCategories,
-// purpose): `value` is the stable `code` returned by the backend referential,
-// `label` its display text, resolved from the record's bilingual labels for the
-// active locale — see [[frontend/access-record-options#Libellés bilingues résolus côté frontend]].
-// The custom `toString` is required because TpkValidationSelectPrefab renders
-// each option via `String(option)`.
-interface ReferentialOption {
-  value: string;
-  label: string;
-  toString(): string;
-}
-
-function referentialOption(value: string, label: string): ReferentialOption {
-  return { value, label, toString: () => label };
-}
-
-// power-select passes the selected item as `unknown`; it may be the stored
-// code string or (transiently, before our onChange normalises it) the option
-// object.
-function codeOf(selected: unknown): string {
-  if (typeof selected === 'string') {
-    return selected;
-  }
-  if (selected && typeof selected === 'object' && 'value' in selected) {
-    return String(selected.value);
-  }
-  return '';
-}
-
-interface SelectedItemSignature {
-  Args: {
-    selected: unknown;
-    extra?: unknown;
-  };
-  Blocks: { default: [] };
-  Element: HTMLElement;
-}
-
-// Renders the trigger (selected item) label for the referential-backed
-// selects. The changeset only stores the code, so the trigger resolves its
-// label from the currently loaded options list, passed in by reference so it
-// always reflects the latest fetch.
-//
-// Explicit ComponentLike<...> return type required: ember-tsc's declaration
-// build (`--declaration`, used by the workspace build/dev pipeline) cannot
-// name the anonymous class type inferred from a bare class expression here
-// (TS2883/TS4041 — internal Glint integration types leak into the inferred
-// signature). `lint:types` (`--noEmit`) does not emit declarations, so it
-// doesn't catch this; only `pnpm build`/`pnpm dev` (build:watch) does.
-function selectedOptionComponent(
-  getOptions: () => ReferentialOption[]
-): ComponentLike<SelectedItemSignature> {
-  return class extends Component<SelectedItemSignature> {
-    get label(): string {
-      const code = codeOf(this.args.selected);
-      return code
-        ? (getOptions().find((o) => o.value === code)?.label ?? '')
-        : '';
-    }
-    <template>
-      <span ...attributes>{{this.label}}{{yield}}</span>
-    </template>
-  };
-}
+// Referential-backed selects (legalBasis, dataCategories, purpose, sourceSystem)
+// use the shared power-select plumbing: `value` is the stable `code` returned by
+// the backend referential, `label` its display text, resolved from the record's
+// bilingual labels for the active locale — see [[frontend/access-record-options#Libellés bilingues résolus côté frontend]].
 
 export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
   @service declare accessRecord: AccessRecordService;
@@ -123,7 +69,7 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
 
   // Systèmes sources ajoutés à la volée via l'affordance « + Ajouter », fusionnés
   // aux référentiels chargés depuis le backend (@sourceSystems).
-  @tracked addedSourceSystems: ReferentialOption[] = [];
+  @tracked addedSourceSystems: LabelledOption[] = [];
   @tracked isAddingSourceSystem = false;
   @tracked newSourceSystemLabel = '';
   @tracked sourceSystemSaving = false;
@@ -161,9 +107,9 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
   // its options are translated like the others: the changeset keeps the stable
   // code, the select displays the localised label.
   @cached
-  get accessTypeOptions(): ReferentialOption[] {
+  get accessTypeOptions(): LabelledOption[] {
     return ACCESS_TYPES.map((value) =>
-      referentialOption(value, this.intl.t(accessTypeLabelKey(value)))
+      labelledOption(value, this.intl.t(accessTypeLabelKey(value)))
     );
   }
 
@@ -175,16 +121,16 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
   setAccessType = (option: unknown) => {
     // Cast : les options sont construites depuis ACCESS_TYPES, donc la valeur
     // choisie appartient nécessairement à l'union attendue par le changeset.
-    const value = (option as ReferentialOption | null)?.value as
+    const value = (option as LabelledOption | null)?.value as
       | AccessType
       | undefined;
     this.args.changeset.set('accessType', value);
   };
 
   @cached
-  get purposeOptions(): ReferentialOption[] {
+  get purposeOptions(): LabelledOption[] {
     return this.args.purposes.map((p) =>
-      referentialOption(p.code, this.localized(p))
+      labelledOption(p.code, this.localized(p))
     );
   }
 
@@ -200,14 +146,14 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
   }
 
   setPurpose = (option: unknown) => {
-    const value = (option as ReferentialOption | null)?.value;
+    const value = (option as LabelledOption | null)?.value;
     this.args.changeset.set('purpose', value);
   };
 
   @cached
-  get legalBasisOptions(): ReferentialOption[] {
+  get legalBasisOptions(): LabelledOption[] {
     return this.args.legalBases.map((b) =>
-      referentialOption(b.code, this.localized(b))
+      labelledOption(b.code, this.localized(b))
     );
   }
 
@@ -217,14 +163,14 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
   }
 
   setLegalBasis = (option: unknown) => {
-    const value = (option as ReferentialOption | null)?.value;
+    const value = (option as LabelledOption | null)?.value;
     this.args.changeset.set('legalBasis', value);
   };
 
   @cached
-  get dataCategoryOptions(): ReferentialOption[] {
+  get dataCategoryOptions(): LabelledOption[] {
     return this.args.dataCategories.map((c) =>
-      referentialOption(c.code, this.localized(c))
+      labelledOption(c.code, this.localized(c))
     );
   }
 
@@ -242,9 +188,9 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
 
   // sourceSystem — référentiel backend (comme purpose/legalBasis) MAIS creatable :
   // les systèmes ajoutés via « + Ajouter » sont fusionnés aux options chargées.
-  get sourceSystemOptions(): ReferentialOption[] {
+  get sourceSystemOptions(): LabelledOption[] {
     const fromBackend = this.args.sourceSystems.map((s) =>
-      referentialOption(s.code, this.localized(s))
+      labelledOption(s.code, this.localized(s))
     );
     return [...fromBackend, ...this.addedSourceSystems];
   }
@@ -255,7 +201,7 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
   }
 
   setSourceSystem = (option: unknown) => {
-    const value = (option as ReferentialOption | null)?.value;
+    const value = (option as LabelledOption | null)?.value;
     this.args.changeset.set('sourceSystem', value);
   };
 
@@ -286,7 +232,7 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
       if (!alreadyKnown) {
         this.addedSourceSystems = [
           ...this.addedSourceSystems,
-          referentialOption(created.code, created.label),
+          labelledOption(created.code, created.label),
         ];
       }
       this.args.changeset.set('sourceSystem', created.code);
@@ -321,13 +267,13 @@ export default class AccessRecordForm extends Component<AccessRecordFormArgs> {
   setDataCategories = (selection: unknown) => {
     let codes: string[];
     if (Array.isArray(selection)) {
-      codes = (selection as ReferentialOption[]).map((o) => o.value);
+      codes = (selection as LabelledOption[]).map((o) => o.value);
     } else if (
       selection &&
       typeof selection === 'object' &&
       'value' in selection
     ) {
-      const code = String((selection as ReferentialOption).value);
+      const code = String((selection as LabelledOption).value);
       const current = (this.args.changeset.get('dataCategories') as string)
         ? (this.args.changeset.get('dataCategories') as string)
             .split(',')

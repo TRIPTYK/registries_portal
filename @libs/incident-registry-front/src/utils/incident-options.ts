@@ -61,20 +61,9 @@ export function severityLabelKey(value: string): string {
   return `incidents.options.severity.${value}`;
 }
 
-// Option shape consumed by TpkSelect / TpkSelectPrefab, mirroring
-// access-record-form.gts's `referentialOption`: `value` is the stored code,
-// `label` the displayed text. The custom `toString` is REQUIRED because
-// power-select renders each option via `String(option)` — without it the
-// dropdown shows "[object Object]".
-export interface LabelledOption {
-  value: string;
-  label: string;
-  toString(): string;
-}
-
-export function labelledOption(value: string, label: string): LabelledOption {
-  return { value, label, toString: () => label };
-}
+// Option objects (`LabelledOption` / `labelledOption`) and the power-select
+// plumbing live in `@libs/shared-front/utils/select-option`: only the enum
+// values and their label keys are domain.
 
 // A code may legitimately fall outside the enum (historical row, value added
 // backend-side first), so callers pass an `exists` probe and we degrade to the

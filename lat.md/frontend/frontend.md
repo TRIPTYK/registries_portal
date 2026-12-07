@@ -8,4 +8,4 @@ Documentation des conventions et décisions frontend (Ember, libs `*-front`).
 - [[incident-registry-wizard]] — wizard incident : étapes, validation par étape, pré-vol du submit
 - [[incident-registry-display]] — rendu incident aligné sur le registre d'accès (cellules, options, vue détail)
 - [[incident-registry-lifecycle]] — UI édition (nouvelle version) / soft-delete / restauration incident
-- [[shared-front]] — services partagés (HandleSaveService, ErrorReporterService)
+- [[shared-front]] — services partagés (HandleSaveService, ErrorReporterService) et plomberie power-select

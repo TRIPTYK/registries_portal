@@ -25,27 +25,16 @@ import RestoreIcon from '#src/assets/icons/restore.gts';
 import { scrollToListTopOnPager } from '#src/utils/scroll-to-top.ts';
 import {
   INCIDENT_STATUSES,
-  labelledOption,
   optionLabel,
   statusLabelKey,
-  type LabelledOption,
 } from '#src/utils/incident-options.ts';
+import {
+  codeOf,
+  labelledOption,
+  type LabelledOption,
+} from '@libs/shared-front/utils/select-option';
 
 type SvgIcon = TOC<{ Element: SVGSVGElement }>;
-
-// power-select rend la sélection telle qu'on la lui rend : selon le moment,
-// c'est l'objet option ou (transitoirement, avant normalisation par nos
-// onChange) la chaîne du code. Même garde défensive que
-// access-record-form.gts#codeOf.
-function codeOf(selected: unknown): string {
-  if (typeof selected === 'string') {
-    return selected;
-  }
-  if (selected && typeof selected === 'object' && 'value' in selected) {
-    return String(selected.value);
-  }
-  return '';
-}
 
 // @lat: [[frontend/access-record-options#Libellés bilingues résolus côté frontend]]
 // TableGenericPrefab passe chaque valeur par `String(value)` : sans cellule
