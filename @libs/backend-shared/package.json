@@ -28,11 +28,11 @@
   },
   "devDependencies": {
     "@libs/repo-utils": "workspace:^",
-    "@types/pdfkit": "^0.17.6",
+    "@types/pdfkit": "catalog:",
     "@typescript/native-preview": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
-    "pdfkit": "^0.16.0",
+    "pdfkit": "catalog:",
     "tsdown": "catalog:",
     "vite": "catalog:",
     "vite-tsconfig-paths": "catalog:",

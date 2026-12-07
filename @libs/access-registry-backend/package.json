@@ -28,7 +28,7 @@
     "@mikro-orm/core": "7.1.4",
     "@mikro-orm/postgresql": "7.1.4",
     "fastify": "5.8.5",
-    "pdfkit": "^0.16.0",
+    "pdfkit": "catalog:",
     "fastify-type-provider-zod": "catalog:",
     "zod": "catalog:"
   },
@@ -39,7 +39,7 @@
     "@testcontainers/postgresql": "^12.0.1",
     "@types/jsonwebtoken": "catalog:",
     "@types/node": "^25.9.3",
-    "@types/pdfkit": "^0.17.6",
+    "@types/pdfkit": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/ui": "catalog:",
     "concurrently": "~10.0.3",
