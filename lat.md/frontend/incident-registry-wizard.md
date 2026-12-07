@@ -79,3 +79,5 @@ Après `handleSave`, `incident-form.gts` (`IncidentForm#revealServerFieldErrors`
 `HandleSaveService` classe toute erreur JSON:API avec un pointer `/data/attributes/...` en erreur de **champ** : elle est poussée dans le changeset et, volontairement, ne produit **aucun flash**. Sur un wizard le champ visé appartient presque toujours à une étape non rendue — un 400 `MISSING_IMPACT_FIELDS` pointe `severityOverall` (étape 4) alors qu'on soumet depuis l'étape 8. L'erreur existait donc sans être affichable nulle part : « enregistrer » ne faisait visiblement rien et l'incident n'était pas créé.
 
 Aligner la validation front sur les règles métier du backend reste la vraie défense ([[incident-registry-contract-gaps#Validation art. 9 alignée sur le backend]]) ; ce filet couvre toute règle serveur que le front ne reproduit pas encore.
+
+Ce filet est tenu par un test d'intégration (`incident-form-test.gts`) : le faux `handleSave` pousse une erreur de champ sur `severityOverall` alors que le formulaire est sur l'étape 8, et le test exige que le wizard retombe sur l'étape `impact` avec la bannière `incidents.form.errors.serverFieldError`.

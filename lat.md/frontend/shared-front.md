@@ -28,6 +28,8 @@ Le pointer est segmenté par des slashes (`/data/attributes/correctiveActions/0/
 
 Sur un formulaire multi-étapes, rattacher la clé ne suffit pas : le champ visé peut appartenir à une étape non rendue. Voir [[incident-registry-wizard#Filet de sécurité sur les refus du serveur]].
 
+`pointer-to-changeset-key-test.gts` fige la conversion sur quatre formes : chemin imbriqué, attribut de premier niveau, pointer déjà pointé, et slash de tête doublé — ce dernier toléré à dessein au cas où un module contournerait `HandleSaveService`.
+
 ## Priorité de résolution du message (erreurs globales)
 
 [[@libs/shared-front/src/utils/json-api-error-message.ts#resolveJsonApiErrorMessage]] résout le texte affiché dans cet ordre : `shared.handle-save.errors.<code>` → `shared.handle-save.status.<status>` → `detail` brut du backend → `shared.handle-save.generic-error-message`, chaque étape gardée par `intl.exists()`.

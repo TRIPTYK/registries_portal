@@ -1,4 +1,4 @@
-import { describe, expect as hardExpect, vi } from 'vitest';
+import { afterEach, describe, expect as hardExpect, vi } from 'vitest';
 import { renderingTest } from 'ember-vitest';
 import { click, render } from '@ember/test-helpers';
 import { IncidentChangeset } from '#src/changesets/incident.ts';
@@ -9,16 +9,34 @@ import { createIncidentValidationSchema } from '#src/components/forms/incident-v
 import type Owner from '@ember/owner';
 import type { IntlService } from 'ember-intl';
 import type { DraftIncident } from '#src/changesets/incident.ts';
+import type ImmerChangeset from 'ember-immer-changeset';
 
 const expect = hardExpect.soft;
+
+// Ce que le faux `handleSave` fait du changeset qu'on lui passe. Par défaut :
+// rien (le save réussit). Un test peut y brancher le refus serveur qu'il veut
+// rejouer. `vi.hoisted` parce que la factory de `vi.mock` est remontée au-dessus
+// des imports et ne peut pas capturer une variable de module ordinaire.
+const serverResponse = vi.hoisted(() => ({
+  current: null as null | ((changeset: ImmerChangeset) => void),
+}));
 
 vi.mock('@libs/shared-front/services/handle-save', async () => {
   const { default: EmberService } = await import('@ember/service');
   return {
     default: class MockHandleSaveService extends EmberService {
-      handleSave = vi.fn().mockResolvedValue(undefined);
+      handleSave = vi.fn(({ changeset }: { changeset?: ImmerChangeset }) => {
+        if (changeset) {
+          serverResponse.current?.(changeset);
+        }
+        return Promise.resolve();
+      });
     },
   };
+});
+
+afterEach(() => {
+  serverResponse.current = null;
 });
 
 // The defaults the create route seeds (see create-template.gts): the enums and
@@ -77,6 +95,18 @@ function completeDraft() {
     immediateCause: 'Régression',
     conclusion: 'Résolu',
     timelineEvents: [{ date: '2026-02-19', time: '08:00', event: 'Début' }],
+  };
+}
+
+// `completeDraft` laisse les signatures vides, ce qui suffit à faire échouer
+// l'étape 8 : le pré-vol du submit s'y arrête et `onSubmit` n'est jamais
+// appelé. Pour exercer ce qui se passe APRÈS le retour du serveur, il faut un
+// brouillon qui traverse réellement toutes les étapes.
+function submittableDraft() {
+  return {
+    ...completeDraft(),
+    issuerSignature: { name: 'DPO', date: '2026-02-20' },
+    recipientSignature: { name: 'DSI', date: '2026-02-20' },
   };
 }
 
@@ -275,6 +305,38 @@ describe('incident-form', function () {
       expect(renderedFields()).toContain('conclusion');
       expect(stepError()).toContain('otherStepInvalid');
       expect(changeset.errors.map((e) => e.key)).toContain('conclusion');
+    }
+  );
+
+  // @lat: [[frontend/incident-registry-wizard#Filet de sécurité sur les refus du serveur]]
+  renderingTest(
+    "Un refus de champ du serveur ramène sur l'étape qui porte le champ",
+    async function ({ context }) {
+      // `HandleSaveService` pousse toute erreur au pointer `/data/attributes/…`
+      // dans le changeset SANS flash : si on ne ramenait pas l'utilisateur sur
+      // l'étape concernée, un 400 visant `severityOverall` (étape « impact »,
+      // index 3) resterait invisible depuis l'étape 8 et « enregistrer »
+      // n'aurait aucun effet visible.
+      serverResponse.current = (changeset) => {
+        changeset.addError({
+          key: 'severityOverall',
+          message: 'Gravité globale requise',
+          value: undefined,
+          originalValue: undefined,
+        });
+      };
+
+      const changeset = await renderForm(context, submittableDraft(), 'edit');
+
+      await click('[data-test-incident-step-link="7"]');
+      expect(currentStepIndex()).toBe(7);
+
+      await click('[data-test-incident-submit]');
+
+      expect(currentStepIndex()).toBe(3);
+      expect(renderedFields()).toContain('severityOverall');
+      expect(stepError()).toContain('serverFieldError');
+      expect(changeset.errors.map((e) => e.key)).toContain('severityOverall');
     }
   );
 });
