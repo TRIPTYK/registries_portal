@@ -74,7 +74,7 @@
     "passport-http-bearer": "catalog:",
     "passport-jwt": "catalog:",
     "pdf-parse": "catalog:",
-    "playwright": "^1.60.0",
+    "playwright": "^1.65.2",
     "ts-node": "catalog:",
     "tsconfig-paths": "catalog:",
     "tsdown": "catalog:",
