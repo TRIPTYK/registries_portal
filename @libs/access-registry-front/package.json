@@ -120,7 +120,7 @@
     "eslint-plugin-import": "catalog:",
     "eslint-plugin-n": "^18.1.0",
     "globals": "catalog:",
-    "playwright": "^1.60.0",
+    "playwright": "^1.65.2",
     "prettier": "^3.8.4",
     "prettier-plugin-ember-template-tag": "~2.1.6",
     "rollup": "catalog:",
