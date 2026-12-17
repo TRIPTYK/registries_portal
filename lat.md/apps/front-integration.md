@@ -22,6 +22,14 @@ Traductions agrégées à la build via `ember-intl` + modules virtuels Vite, cha
 
 Résoudre après coup ferait apparaître puis disparaître des entrées sous le curseur. Le service ne rejette jamais — un échec réseau laisse tous les domaines actifs — donc cet `await` ne peut pas bloquer l'accès au tableau de bord. Contrat complet : [[shared-front#Domaines montés : lus du serveur, jamais redéclarés]].
 
+## Les erreurs TS du premier `build:watch` sont une course sur les `.d.ts`
+
+`ember-tsc --declaration` des libs `*-front` lit les types publiés de `shared-front` (`declarations/`), pas le source.
+
+Si `build:watch` démarre toutes les libs en parallèle, `addon.clean()` de `shared-front` vide ces `.d.ts` pendant que les consommateurs émettent les leurs : `HandleSaveOptions` devient un objet aux champs tous requis, `LabelledOption` disparaît, `ArrowLeftIcon` est typé `object`. Le watcher s'arrête ensuite sur « waiting for changes » sans réessayer. `lint:types` (`--noEmit`) ne voit pas cette panne.
+
+`@apps/front` enchaîne donc `build:deps` (un `turbo build` ordonné par `^build`) avant le watch, comme le backend. Relancer `pnpm start` après un premier échec, ou toucher un fichier de la lib fautive, relance une émission une fois les `.d.ts` en place.
+
 ## Un nouveau service ou une nouvelle route de lib exige un redémarrage de Vite
 
 Embroider fusionne l'arbre `_app_` de chaque addon **une seule fois au démarrage de Vite**.
