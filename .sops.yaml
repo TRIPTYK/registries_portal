@@ -15,4 +15,5 @@ creation_rules:
   - path_regex: \.env(\.\w+)?\.enc$
     input_type: dotenv
     output_type: dotenv
-    age: age1srwtdxsfpczxykmkxshdnqqgrgh2dx4pl2a6033ha3cjrzdss9pqgg4w2t,age1mec5pr73d4p5v3rpf5nhk3zkhthwxvq20g68mh9jlpt6epejt9qs4pmpyx
+    # Gilles, CI, Romain, Sébastien, Patrick
+    age: age1srwtdxsfpczxykmkxshdnqqgrgh2dx4pl2a6033ha3cjrzdss9pqgg4w2t,age1mec5pr73d4p5v3rpf5nhk3zkhthwxvq20g68mh9jlpt6epejt9qs4pmpyx,age1kvdd4jkf8aa8dkpkurhhd387c3459hkda72nyw5ujvsrpvqgc3dqgvw2xq,age1evdx99gum49la29yc5k48p6wk8yxgt2pfy9qafez9tts2ag5y3kqpd3nkh,age1hnh29aqyvxxxtzl29nj8jsreusx0amt8979c0nz4u27rrz52eswsg3gjqd
